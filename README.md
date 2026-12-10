@@ -1,74 +1,76 @@
-# 7a) Implementation of go-back-n protocol-Sliding Window
-Implementation of Go-Back-N Protocol – Sliding Window
+# 7a) Implementation of Go-Back-N Protocol - Sliding Window
 
-🎯 Aim
-
+## 🎯 Aim
 To write and execute a program for the Go-Back-N protocol using the sliding window technique.
 
-🛠️ Equipments Required
+## 🛠️ Equipments Required
+- Personal Computer
+- C Compiler (`gcc` / Code::Blocks)
 
-• 	Personal Computer
+## 📋 Procedure
+1. Open a new C file in Code::Blocks (or any C IDE) and type the program.
+2. Save the file as [`go_back_n_sliding_window.c`](./go_back_n_sliding_window.c).
+3. Compile and run the program.
+4. Enter the number of frames and content for each frame.
+5. Simulate packet loss by entering a frame number without ACK (or `0` when all frames are acknowledged) and verify the Go-Back-N sliding window retransmission.
 
-• 	Turbo C Compiler
+## 💻 Program
+> Source File: [`go_back_n_sliding_window.c`](./go_back_n_sliding_window.c)
 
-📋 Procedure
-1. 	Connect two computers in a Wired/Wireless LAN.
-2. 	Ensure both machines are on the same network and can ping each other.
-3. 	Open a new C file in Code::Blocks or any C IDE and type the program.
-4. 	Navigate to:
-Project -> Properties -> Project Build Options -> Linker Settings
-Add: netproto and pthread
-5. 	Execute the program on both server and client machines.
-6. 	Enter:
-• 	IP address of the remote machine
-• 	Port address of both local and remote machines
-• 	Error rate
-7. 	Choose the file and verify the Go-Back-N protocol operation.
-
-💻 Program
-
+```c
 #include <stdio.h>
 
-#define window_size 4  // Assume 7 frames of data are to be sent using Go-Back-N ARQ
+#define WINDOW_SIZE 4
 
-void main() {
-
-    int i, window_start = 1, ack;
-    
-    int n;
+int main(void) {
+    int i, n, window_start = 1, ack;
 
     printf("SLIDING WINDOW PROTOCOL\n");
-    scanf("%d", &n);
     printf("GO BACK N ARQ\n");
-    printf("Enter the number of frames: %d\n", n);
+    printf("Enter the number of frames to send: ");
+    fflush(stdout);
+    if (scanf("%d", &n) != 1 || n <= 0) {
+        printf("Invalid number of frames.\n");
+        return 1;
+    }
 
-    char frame[n + 1][10];
-
+    char frame[n + 1][50];
     for (i = 1; i <= n; i++) {
         printf("Content for frame %d: ", i);
-        scanf("%s", frame[i]);
+        fflush(stdout);
+        scanf("%49s", frame[i]);
     }
 
     while (window_start <= n) {
-        printf("\nSending frames:\n");
-        scanf("%d", &ack);
-        printf("Enter frame number with no ACKs: %d\n", ack);
+        printf("\nSending frames:");
+        for (i = window_start; i < window_start + WINDOW_SIZE && i <= n; i++) {
+            printf(" Frame %d", i);
+        }
+        printf("\nEnter frame number with no ACK (or 0 for all ACK): ");
+        fflush(stdout);
+        if (scanf("%d", &ack) != 1) {
+            break;
+        }
 
         if (ack == 0) {
-            printf("No ACK received, moving window forward\n");
-            window_start += window_size;
-        } else {
-            printf("No Acknowledgement for frame %d...\n", ack);
-            printf("Resending frames starting from frame %d\n", ack);
+            printf("\nAll frames acknowledged. Moving window forward.\n");
+            window_start += WINDOW_SIZE;
+        } else if (ack >= window_start && ack < window_start + WINDOW_SIZE && ack <= n) {
+            printf("\nNo Acknowledgement for frame %d.\n", ack);
+            printf("Resending frames starting from frame %d:\n", ack);
             window_start = ack;
+        } else {
+            printf("\nInvalid frame number. Resending current window.\n");
         }
     }
 
     printf("\nAll frames sent successfully.\n");
+    return 0;
 }
-🖥️ Sample Output
-<img width="1210" height="984" alt="code block 1" src="https://github.com/user-attachments/assets/e8e4b6d8-7bb3-454e-8e02-6349c08a432a" />
+```
 
-✅ Result
+## 🖥️ Output
+![Go-Back-N Sliding Window Output](./exp7a_output.png)
 
-Thus, the Go-Back-N protocol using the sliding window technique was successfully implemented and verified.
+## ✅ Result
+Thus, the Go-Back-N protocol using the sliding window technique was successfully implemented, compiled, and verified.
